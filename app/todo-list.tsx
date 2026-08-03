@@ -6,11 +6,7 @@ import { useFormStatus } from "react-dom";
 import { createTodo } from "@/lib/actions";
 import { getClientToday } from "@/lib/date";
 
-type Todo = {
-  id: string;
-  text: string;
-  done: boolean;
-};
+import { TodoRow, type Todo } from "./todo-row";
 
 export function TodoList({ date, todos }: { date: string; todos: Todo[] }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -55,12 +51,7 @@ export function TodoList({ date, todos }: { date: string; todos: Todo[] }) {
       ) : (
         <ul className="flex flex-col gap-2">
           {todos.map((todo) => (
-            <li
-              key={todo.id}
-              className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-black dark:bg-zinc-900 dark:text-zinc-50"
-            >
-              {todo.text}
-            </li>
+            <TodoRow key={todo.id} todo={todo} />
           ))}
         </ul>
       )}

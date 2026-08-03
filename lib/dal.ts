@@ -37,3 +37,17 @@ export async function createTodoForUser(params: {
 
   return todo;
 }
+
+export async function getTodoById(id: string) {
+  const [todo] = await db.select().from(todos).where(eq(todos.id, id));
+  return todo;
+}
+
+export async function setTodoDone(id: string, done: boolean) {
+  const [todo] = await db
+    .update(todos)
+    .set({ done })
+    .where(eq(todos.id, id))
+    .returning();
+  return todo;
+}

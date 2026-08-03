@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { auth } from "@/auth";
-import { createTodoForUser } from "@/lib/dal";
+import { createTodoForUser, getTodoById, setTodoDone } from "@/lib/dal";
 import { assertMutable } from "@/lib/mutability";
 
 export async function createTodo(
@@ -24,6 +24,24 @@ export async function createTodo(
   assertMutable(date, clientToday);
 
   await createTodoForUser({ userId: session.user.id, date, text: trimmed });
+
+  revalidatePath("/");
+}
+
+export async function toggleDone(id: string, clientToday: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Unauthorized");
+  }
+
+  const todo = await getTodoById(id);
+  if (!todo || todo.userId !== session.user.id) {
+    throw new Error("Not found");
+  }
+
+  assertMutable(todo.date, clientToday);
+
+  await setTodoDone(todo.id, !todo.done);
 
   revalidatePath("/");
 }
