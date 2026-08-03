@@ -7,6 +7,7 @@ import { isValidDateString } from "@/lib/date";
 import { DateBootstrap } from "./date-bootstrap";
 import { LoadingIndicator } from "./loading-indicator";
 import { SignInScreen } from "./sign-in-screen";
+import { TodoList } from "./todo-list";
 
 type PageProps = {
   searchParams: Promise<{ date?: string }>;
@@ -61,24 +62,10 @@ async function TodoListSection({
 }) {
   const todos = await getTodosForDate(userId, date);
 
-  if (todos.length === 0) {
-    return (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        No hay to-dos para este día.
-      </p>
-    );
-  }
-
   return (
-    <ul className="flex w-full max-w-md flex-col gap-2">
-      {todos.map((todo) => (
-        <li
-          key={todo.id}
-          className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-black dark:bg-zinc-900 dark:text-zinc-50"
-        >
-          {todo.text}
-        </li>
-      ))}
-    </ul>
+    <TodoList
+      date={date}
+      todos={todos.map(({ id, text, done }) => ({ id, text, done }))}
+    />
   );
 }

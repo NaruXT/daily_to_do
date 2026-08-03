@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { todos } from "@/lib/db/schema";
@@ -11,4 +11,29 @@ export async function getTodosForDate(userId: string, date: string) {
     .from(todos)
     .where(and(eq(todos.userId, userId), eq(todos.date, date)))
     .orderBy(asc(todos.position));
+}
+
+export async function createTodoForUser(params: {
+  userId: string;
+  date: string;
+  text: string;
+}) {
+  const [{ value: nextPosition }] = await db
+    .select({ value: count() })
+    .from(todos)
+    .where(
+      and(eq(todos.userId, params.userId), eq(todos.date, params.date))
+    );
+
+  const [todo] = await db
+    .insert(todos)
+    .values({
+      userId: params.userId,
+      date: params.date,
+      text: params.text,
+      position: nextPosition,
+    })
+    .returning();
+
+  return todo;
 }
